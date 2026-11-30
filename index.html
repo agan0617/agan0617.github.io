@@ -185,8 +185,9 @@ dialog.pv { width: calc(100% - 2 * var(--gutter)); max-width: 1120px; max-height
 dialog.pv::backdrop { background: color-mix(in oklab, var(--color-shade) 82%, transparent); }
 .pv-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg); }
 .pv-title { font-weight: 900; font-size: var(--text-lg); }
-.pv-close { min-height: 44px; padding: 0 var(--space-md); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); background: transparent; color: var(--color-ink); font-weight: 700; cursor: pointer; }
-.pv-close:hover { border-color: var(--color-ink); }
+.pv-btns { display: flex; gap: var(--space-xs); flex: none; }
+.pv-close, .pv-full { min-height: 44px; padding: 0 var(--space-md); border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card); background: transparent; color: var(--color-ink); font-weight: 700; cursor: pointer; }
+.pv-close:hover, .pv-full:hover { border-color: var(--color-ink); }
 dialog.pv video { display: block; width: 100%; height: auto; max-height: calc(100dvh - 2 * var(--space-lg) - 72px); aspect-ratio: 16 / 9; background: var(--color-shade); }
 /* 下排三格比較窄：按鈕排到說明下面 */
 .tile:nth-child(n+3) .cap { grid-template-columns: minmax(0, 1fr); }
@@ -429,7 +430,7 @@ footer a { display: inline-block; padding-block: 12px; font-weight: 700; backgro
 </footer>
 
 <dialog class="pv" aria-labelledby="pv-title">
-  <div class="pv-head"><p class="pv-title" id="pv-title"></p><button type="button" class="pv-close" data-zh="關閉" data-en="Close" data-ja="閉じる">關閉</button></div>
+  <div class="pv-head"><p class="pv-title" id="pv-title"></p><span class="pv-btns"><button type="button" class="pv-full" data-zh="全螢幕" data-en="Fullscreen" data-ja="全画面">全螢幕</button><button type="button" class="pv-close" data-zh="關閉" data-en="Close" data-ja="閉じる">關閉</button></span></div>
   <video controls playsinline preload="none" poster="video/kmap-pv.webp" width="1920" height="1080"></video>
 </dialog>
 
@@ -494,7 +495,7 @@ const PAGES = [
 ];
 
 /* 版號：改首頁就加版號 */
-const SITE_VERSION = "2.3.3";
+const SITE_VERSION = "2.3.4";
 document.getElementById("ver").textContent = "v" + SITE_VERSION;
 
 const PV_LABEL = { zh: "介紹影片", en: "Intro video", ja: "紹介動画" };
@@ -549,6 +550,12 @@ const openPv = e => {
 document.getElementById("featured").addEventListener("click", openPv);
 document.getElementById("others-list").addEventListener("click", openPv);
 dlg.querySelector(".pv-close").addEventListener("click", () => dlg.close());
+/* 全螢幕：一般瀏覽器用 requestFullscreen，iPhone Safari 只有影片自己的 webkitEnterFullscreen；橫式影片在手機上順便轉橫 */
+dlg.querySelector(".pv-full").addEventListener("click", () => {
+  const p = vid.requestFullscreen ? vid.requestFullscreen() : vid.webkitRequestFullscreen ? vid.webkitRequestFullscreen() : (vid.webkitEnterFullscreen && vid.webkitEnterFullscreen());
+  if (p && p.then) p.then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} }).catch(() => {});
+  if (vid.paused) vid.play().catch(() => {});
+});
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener("close", () => { vid.pause(); });
 
