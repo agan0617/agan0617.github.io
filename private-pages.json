@@ -52,6 +52,10 @@
     "out": "talks/server-scaling-2026-10-plan/index.html"
   },
   {
+    "src": "_private/talk_agent_team_2026_12.html",
+    "out": "talks/agent-team-2026-12/index.html"
+  },
+  {
     "src": "_private/lyrics.html",
     "out": "lyrics/index.html"
   },
