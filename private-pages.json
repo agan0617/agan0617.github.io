@@ -40,6 +40,10 @@
     "out": "talks/rea-rotate-rings/index.html"
   },
   {
+    "src": "_private/talk_monthly_2026_12.html",
+    "out": "talks/rd-monthly-2026-12/index.html"
+  },
+  {
     "src": "_private/talk_monthly_2026_10.html",
     "out": "talks/rd-monthly-2026-10/index.html"
   },
